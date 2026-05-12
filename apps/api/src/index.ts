@@ -2,6 +2,8 @@ import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
+import { registerMealSuggestionsRoute } from './routes/ai/meal-suggestions.js';
+import { registerDayFlowRoute } from './routes/ai/day-flow.js';
 
 const app = Fastify({
   logger: {
@@ -20,10 +22,15 @@ async function main() {
   });
 
   // Health check — Railway uses this
-  app.get('/health', async () => ({ status: 'ok', timestamp: new Date().toISOString() }));
+  app.get('/health', async () => ({
+    status: 'ok',
+    version: '1.0.0',
+    timestamp: new Date().toISOString(),
+  }));
 
-  // AI routes (stubbed — implemented Session 3+)
-  app.get('/api/v1', async () => ({ message: 'ParentAssist API v1' }));
+  // AI routes
+  await registerMealSuggestionsRoute(app);
+  await registerDayFlowRoute(app);
 
   const port = Number(process.env['PORT'] ?? 3001);
   const host = process.env['HOST'] ?? '0.0.0.0';

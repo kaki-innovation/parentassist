@@ -1,5 +1,43 @@
 import type { SupervisionLevel } from '@parentassist/config';
 
+// ── Day Flow types ─────────────────────────────────────────────────────────────
+
+export interface DayFlowMorning {
+  emoji: string;
+  title: string;
+  hint: string;
+  mealSuggestion: string | null;       // human-readable name — used for useRecipeImage
+  mealSuggestionId: string | null;     // future: link to /ai/meal-suggestions
+}
+
+export interface DayFlowAfternoon {
+  emoji: string;
+  title: string;
+  hint: string;
+  activitySuggestion: string | null;
+  activitySuggestionId: string | null;
+}
+
+export interface DayFlowEvening {
+  emoji: string;
+  title: string;
+  hint: string;
+  mealSuggestion: string | null;
+  mealSuggestionId: string | null;
+}
+
+export interface DayFlow {
+  greeting: string;
+  aiNudge: string;
+  morning: DayFlowMorning;
+  afternoon: DayFlowAfternoon;
+  evening: DayFlowEvening;
+  festivalMoment: string | null;
+  tomorrowPeek: string | null;
+}
+
+// ── Generic AI types ───────────────────────────────────────────────────────────
+
 /** Standard wrapper for every AI API response */
 export interface AIResponse<T> {
   data: T;

@@ -43,18 +43,3 @@ export interface PairedSuggestion {
   activity: KidsActivity;
 }
 
-/** AI-generated gentle day flow */
-export interface DayFlow {
-  date: string;
-  morning: DayFlowBlock;
-  midday: DayFlowBlock;
-  afternoon: DayFlowBlock;
-  evening: DayFlowBlock;
-}
-
-export interface DayFlowBlock {
-  time_range: string;
-  meal?: string;
-  activity?: string;
-  note?: string;
-}
