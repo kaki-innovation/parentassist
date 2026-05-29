@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet } from 'react-native';
-import { colors, typography, spacing, radii, shadows } from '@parentassist/config';
+import { colors, fonts, fontSizes, radius, shadows } from '@parentassist/config';
 
 interface AiInsightCardProps {
   nudge: string;
@@ -18,21 +18,21 @@ export function AiInsightCard({ nudge }: AiInsightCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#FFF5EE',
+    backgroundColor: colors.primaryLight,
     borderWidth: 1,
-    borderColor: '#EAD9CC',
-    borderRadius: radii.lg,
-    padding: spacing[4],
+    borderColor: colors.borderChip,
+    borderRadius: radius.lg,
+    padding: 16,
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: spacing[3],
-    ...shadows.sm,
+    gap: 12,
+    ...shadows.card,
   },
   iconCircle: {
     width: 32,
     height: 32,
-    borderRadius: radii.full,
-    backgroundColor: colors.saffron[100],
+    borderRadius: radius.full,
+    backgroundColor: colors.bgSurface,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -42,9 +42,9 @@ const styles = StyleSheet.create({
   },
   nudge: {
     flex: 1,
-    fontFamily: typography.fonts.body,
-    fontSize: typography.sizes.sm,
-    color: '#4A2E1A',
-    lineHeight: typography.sizes.sm * typography.lineHeights.relaxed,
+    fontFamily: fonts.body,
+    fontSize: fontSizes.lg,
+    color: colors.primaryDark,
+    lineHeight: fontSizes.lg * 1.6,
   },
 });

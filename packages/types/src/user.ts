@@ -1,25 +1,34 @@
 import type { Tier, SpiceLevel } from '@parentassist/config';
 
+export interface UserFestival {
+  festival_key: string;
+  enabled: boolean;
+}
+
 export interface UserProfile {
   id: string;
   email: string;
   display_name: string;
   avatar_url?: string;
   created_at: string;
+  location_city: string;
   deleted_at?: string;
-  grace_period_ends_at: string;
+  grace_period_ends_at?: string;
+  onboarding_done?: boolean;
   preferences: UserPreferences;
   children: ChildProfile[];
+  festivals: UserFestival[];
 }
 
 export interface UserPreferences {
   diet: DietType;
   spice_level: SpiceLevel;
   spice_level_kids: Exclude<SpiceLevel, 'extra_hot'>;
-  city: AustralianCity;
-  language: 'en' | 'hi' | 'ta' | 'te' | 'ml' | 'gu' | 'mr';
-  notification_enabled: boolean;
-  onboarding_completed: boolean;
+  cooking_time_max: number;
+  city?: AustralianCity;
+  language?: 'en' | 'hi' | 'ta' | 'te' | 'ml' | 'gu' | 'mr';
+  notification_enabled?: boolean;
+  onboarding_completed?: boolean;
 }
 
 export interface ChildProfile {

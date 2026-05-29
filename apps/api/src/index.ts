@@ -4,11 +4,19 @@ import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import { registerMealSuggestionsRoute } from './routes/ai/meal-suggestions.js';
 import { registerDayFlowRoute } from './routes/ai/day-flow.js';
+import { registerVoiceRoute } from './routes/ai/voice.js';
+import { registerRecipeSummaryRoute } from './routes/ai/recipe-summary.js';
+import { registerFestivalPlanRoute } from './routes/ai/festival-plan.js';
+import { registerKidsActivitiesRoute } from './routes/ai/kids-activities.js';
+import { registerUserProfileRoute } from './routes/user/profile.js';
 
 const app = Fastify({
   logger: {
     level: process.env['NODE_ENV'] === 'production' ? 'warn' : 'info',
   },
+  // AI routes can take up to 45s — keep connections alive long enough
+  connectionTimeout: 65_000,
+  keepAliveTimeout: 65_000,
 });
 
 async function main() {
@@ -31,6 +39,11 @@ async function main() {
   // AI routes
   await registerMealSuggestionsRoute(app);
   await registerDayFlowRoute(app);
+  await registerVoiceRoute(app);
+  await registerRecipeSummaryRoute(app);
+  await registerFestivalPlanRoute(app);
+  await registerKidsActivitiesRoute(app);
+  await registerUserProfileRoute(app);
 
   const port = Number(process.env['PORT'] ?? 3001);
   const host = process.env['HOST'] ?? '0.0.0.0';

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { View, Animated, StyleSheet } from 'react-native';
-import { spacing, radii } from '@parentassist/config';
+import { colors, radius } from '@parentassist/config';
 
 export function SkeletonFlowCard() {
   const opacity = useRef(new Animated.Value(0.5)).current;
@@ -28,32 +28,32 @@ export function SkeletonFlowCard() {
 const styles = StyleSheet.create({
   card: {
     height: 130,
-    borderRadius: radii['2xl'],
-    backgroundColor: '#EAE0D8',
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[3],
+    borderRadius: radius['2xl'],
+    backgroundColor: colors.borderChip,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     justifyContent: 'flex-end',
-    gap: spacing[2],
+    gap: 8,
   },
   labelBar: {
     width: 64,
     height: 10,
-    borderRadius: radii.sm,
-    backgroundColor: '#D4C4B8',
+    borderRadius: radius.sm,
+    backgroundColor: colors.borderDefault,
     position: 'absolute',
-    top: spacing[3],
-    left: spacing[4],
+    top: 12,
+    left: 16,
   },
   titleBar: {
     width: '60%',
     height: 16,
-    borderRadius: radii.sm,
-    backgroundColor: '#D4C4B8',
+    borderRadius: radius.sm,
+    backgroundColor: colors.borderDefault,
   },
   hintBar: {
     width: '40%',
     height: 11,
-    borderRadius: radii.sm,
-    backgroundColor: '#D4C4B8',
+    borderRadius: radius.sm,
+    backgroundColor: colors.borderDefault,
   },
 });

@@ -68,3 +68,148 @@ export interface ValidatedAIOutput<T> {
   data?: T;
   violations: string[];
 }
+
+// ── Festival Plan types ────────────────────────────────────────────────────────
+
+export type FestivalSupervisionLevel = 'independent' | 'light' | 'close' | 'adult_only';
+
+export interface FestivalFoodItem {
+  name: string;
+  description: string;
+  timeMinutes: number;
+  kidsCanHelp: boolean;
+  kidsHelpNote: string;
+  allergyNote: string;
+  makeAhead: boolean;
+  difficulty: 'easy' | 'medium' | 'hard';
+}
+
+export interface FestivalKidsActivity {
+  name: string;
+  description: string;
+  ageMin: number;
+  ageMax: number;
+  timeMinutes: number;
+  supervisionLevel: FestivalSupervisionLevel;
+  safetyNote: string;
+  materialsNeeded: string;
+  culturalConnection: string;
+}
+
+export interface FestivalDecorItem {
+  name: string;
+  description: string;
+  kidFriendly: boolean;
+  budget: string;
+  whereToFind: string;
+  apartmentFriendly: boolean;
+}
+
+export interface FestivalShoppingItem {
+  id: string;
+  item: string;
+  quantity: string;
+  category: 'pantry' | 'produce' | 'decor' | 'craft';
+  whereToFind: string;
+  affiliateLink?: string;
+}
+
+export interface FestivalPlan {
+  greeting: string;
+  culturalNote: string;
+  food: FestivalFoodItem[];
+  kidsActivities: FestivalKidsActivity[];
+  decor: FestivalDecorItem[];
+  weekPlan: string;
+  shoppingList: FestivalShoppingItem[];
+}
+
+// ── Kids Activities types ──────────────────────────────────────────────────────
+
+export type KidsActivitySupervisionLevel = 'independent' | 'light' | 'close' | 'adult_only';
+
+export interface KidsActivitySuggestion {
+  id: string;
+  name: string;
+  description: string;
+  ageMin: number;
+  ageMax: number;
+  timeMinutes: number;
+  setting: 'indoor' | 'outdoor' | 'either';
+  supervisionLevel: KidsActivitySupervisionLevel;
+  safetyNote: string;
+  materialsNeeded: string;
+  learningValue: string;
+  culturalConnection: string | null;
+  messLevel: 'none' | 'low' | 'medium' | 'high';
+  siblingFriendly: boolean;
+  costAud: string | null;
+  festivalTag?: string;
+  steps?: Array<{ step: number; instruction: string; tip?: string }>;
+}
+
+export type KidsActivitiesResponse =
+  | {
+      success: true;
+      fromCache: boolean;
+      promptVersion: string;
+      activities: KidsActivitySuggestion[];
+      safetyReminder: string;
+    }
+  | {
+      success: false;
+      error: 'free_tier_limit';
+      message: string;
+      requestId: string;
+      paywall: {
+        trigger: 'daily_limit';
+        callsUsed: number;
+        callsLimit: number;
+        resetsAt: string;
+        paywallCopy: string;
+      };
+      fallbackActivities: KidsActivitySuggestion[];
+      safetyReminder: string;
+    }
+  | {
+      success: false;
+      error: 'ai_unavailable';
+      message: string;
+      requestId: string;
+      fallbackActivities: KidsActivitySuggestion[];
+      safetyReminder: string;
+    };
+
+export type FestivalPlanResponse =
+  | {
+      success: true;
+      fromCache: boolean;
+      savedPlanId: string;
+      promptVersion: string;
+      plan: FestivalPlan;
+    }
+  | {
+      success: false;
+      error: 'subscription_required';
+      message: string;
+      requestId: string;
+      paywall: {
+        trigger: 'feature_gate';
+        featureName: string;
+        paywallCopy: string;
+      };
+      teaser: {
+        greeting: string;
+        culturalNote: string;
+        food: Array<{ name: string }>;
+        kidsActivities: Array<{ name: string }>;
+        decor: Array<{ name: string }>;
+      };
+    }
+  | {
+      success: false;
+      error: 'ai_unavailable';
+      message: string;
+      requestId: string;
+      fallbackPlan: FestivalPlan;
+    };

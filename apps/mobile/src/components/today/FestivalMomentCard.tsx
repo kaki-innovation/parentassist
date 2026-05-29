@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { typography, spacing, radii } from '@parentassist/config';
+import { colors, fonts, fontSizes, radius } from '@parentassist/config';
 import type { FestivalId } from '@parentassist/config';
 import { FESTIVALS } from '@parentassist/config';
 
@@ -10,12 +10,7 @@ interface FestivalMomentCardProps {
   onPress: () => void;
 }
 
-export function FestivalMomentCard({
-  festivalKey,
-  festivalName,
-  festivalMoment,
-  onPress,
-}: FestivalMomentCardProps) {
+export function FestivalMomentCard({ festivalKey, festivalName, festivalMoment, onPress }: FestivalMomentCardProps) {
   const meta = festivalKey ? FESTIVALS[festivalKey as FestivalId] : null;
   const emoji = meta?.emoji ?? '🪔';
 
@@ -34,12 +29,14 @@ export function FestivalMomentCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#3D1F0D',
-    borderRadius: radii.lg,
-    padding: spacing[4],
+    backgroundColor: colors.primaryLight,
+    borderWidth: 1,
+    borderColor: colors.borderChip,
+    borderRadius: radius.lg,
+    padding: 16,
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: spacing[3],
+    gap: 12,
   },
   emoji: {
     fontSize: 24,
@@ -47,17 +44,17 @@ const styles = StyleSheet.create({
   },
   body: {
     flex: 1,
-    gap: spacing[2],
+    gap: 8,
   },
   moment: {
-    fontFamily: typography.fonts.body,
-    fontSize: typography.sizes.sm,
-    color: '#FFFFFF',
-    lineHeight: typography.sizes.sm * 1.5,
+    fontFamily: fonts.body,
+    fontSize: fontSizes.lg,
+    color: colors.primaryDark,
+    lineHeight: fontSizes.lg * 1.5,
   },
   link: {
-    fontFamily: typography.fonts.bodyMedium,
-    fontSize: typography.sizes.sm,
-    color: '#F0B060',
+    fontFamily: fonts.bodyMed,
+    fontSize: fontSizes.lg,
+    color: colors.primary,
   },
 });
