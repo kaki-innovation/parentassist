@@ -740,18 +740,24 @@ const styles = StyleSheet.create({
   },
   cartBadge: {
     position: 'absolute',
-    top: 4, right: 4,
-    minWidth: 16, height: 16,
+    top: 1,
+    right: 1,
+    minWidth: 17,
+    height: 17,
     borderRadius: radius.full,
     backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 3,
+    paddingHorizontal: 4,
+    zIndex: 1,
+    borderWidth: 1.5,
+    borderColor: colors.bgApp,
   },
   cartBadgeText: {
     fontFamily: fonts.bodyMed,
     fontSize: 9,
     color: colors.textOnAccent,
+    lineHeight: 12,
   },
 
   // Meal type chips

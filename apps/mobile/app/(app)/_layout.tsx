@@ -71,10 +71,6 @@ export default function AppLayout() {
         />
       ))}
       <Tabs.Screen
-        name="kids"
-        options={{ href: null, title: 'Kids' }}
-      />
-      <Tabs.Screen
         name="voice"
         options={{ href: null, title: 'Voice', tabBarStyle: { display: 'none' } }}
       />
