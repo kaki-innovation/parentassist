@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Alert } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useUserStore } from '../store/user-store';
@@ -116,7 +116,7 @@ export function useAISuggestions(): UseAISuggestionsResult {
     const t = setTimeout(() => {
       setDebouncedFilters({ mealType, diet, timeFilter, mood, spiceOverride, selectedCuisine });
       setEnabled(true);
-    }, 800);
+    }, 200);
     return () => clearTimeout(t);
   }, [mealType, diet, timeFilter, mood, spiceOverride, selectedCuisine]);
 
@@ -201,30 +201,33 @@ export function useAISuggestions(): UseAISuggestionsResult {
     retry: false,                   // don't retry AI calls — serve fallback instead
   });
 
-  // Map API suggestions → DishData for card components
-  let aiDishes: DishData[] | undefined;
-  if (data?.success) {
-    aiDishes = data.suggestions.map((s) => ({
-      name: s.name,
-      time: `${s.timeMinutes} min`,
-      isVeg: s.diet === 'veg' || s.diet === 'vegan',
-      isAIPick: true,
-      description: s.description,
-      timeMinutes: s.timeMinutes,
-      moodTags: s.moodTags,
-      kidsRating: s.kidsRating,
-      allergyNote: s.allergyNote,
-      cuisine: s.cuisine,
-    }));
-  } else if (data && !data.success && 'fallbackSuggestions' in data) {
-    // 402 or 503 — map fallback suggestions (no AI badge)
-    aiDishes = data.fallbackSuggestions.map((f) => ({
-      name: f.name,
-      time: `${f.timeMinutes} min`,
-      isVeg: true,
-      isAIPick: false,
-    }));
-  }
+  // Stable reference — only recomputes when `data` actually changes (avoids
+  // spurious seed-effect triggers in index.tsx that depend on this reference)
+  const aiDishes = useMemo<DishData[] | undefined>(() => {
+    if (data?.success) {
+      return data.suggestions.map((s) => ({
+        name: s.name,
+        time: `${s.timeMinutes} min`,
+        isVeg: s.diet === 'veg' || s.diet === 'vegan',
+        isAIPick: true,
+        description: s.description,
+        timeMinutes: s.timeMinutes,
+        moodTags: s.moodTags,
+        kidsRating: s.kidsRating,
+        allergyNote: s.allergyNote,
+        cuisine: s.cuisine,
+      }));
+    }
+    if (data && !data.success && 'fallbackSuggestions' in data) {
+      return data.fallbackSuggestions.map((f) => ({
+        name: f.name,
+        time: `${f.timeMinutes} min`,
+        isVeg: true,
+        isAIPick: false,
+      }));
+    }
+    return undefined;
+  }, [data]);
 
   return {
     aiDishes,
