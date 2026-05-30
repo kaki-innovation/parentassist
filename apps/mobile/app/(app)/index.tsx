@@ -1,5 +1,5 @@
 import {
-  useCallback, useEffect, useRef, useState, useMemo,
+  useCallback, useEffect, useMemo, useRef, useState,
 } from 'react';
 import {
   View, Text, FlatList, TouchableOpacity, StyleSheet, Dimensions, Modal, Animated, TouchableWithoutFeedback, ScrollView,
@@ -112,56 +112,10 @@ export default function HomeScreen() {
 
   const { aiDishes, isLoading: mealIsLoading, refresh: refreshMeals } = useAISuggestions();
 
-  const [displayMeals, setDisplayMeals]   = useState<DishData[]>([]);
-  const mealPoolRef                        = useRef<DishData[]>([]);
-  const mealSeenRef                        = useRef<Set<string>>(new Set());
-  const prevMealLoadingRef                 = useRef(false);
-  const mealLoadingMoreRef                 = useRef(false);
-
-  // Reset on new load
-  useEffect(() => {
-    if (mealIsLoading && !prevMealLoadingRef.current) {
-      setDisplayMeals([]);
-      mealPoolRef.current = [];
-      mealSeenRef.current = new Set();
-      mealLoadingMoreRef.current = false;
-    }
-    prevMealLoadingRef.current = mealIsLoading;
-  }, [mealIsLoading]);
-
-  // Seed display when AI returns data
-  useEffect(() => {
-    if (!aiDishes || aiDishes.length === 0 || mealIsLoading) return;
-    mealLoadingMoreRef.current = false;
-    const newDishes = aiDishes.filter((d) => !mealSeenRef.current.has(d.name));
-    if (newDishes.length === 0) return;
-    newDishes.forEach((d) => mealSeenRef.current.add(d.name));
-    const toShow = newDishes.slice(0, 4);
-    mealPoolRef.current = newDishes.slice(4);
-    setDisplayMeals(toShow);
-  }, [aiDishes, mealIsLoading]);
-
-  const loadMoreMeals = useCallback(() => {
-    if (mealIsLoading || mealLoadingMoreRef.current) return;
-    const pool = mealPoolRef.current;
-    if (pool.length >= 2) {
-      const next = pool.slice(0, 2);
-      mealPoolRef.current = pool.slice(2);
-      setDisplayMeals((prev) => [...prev, ...next]);
-      if (mealPoolRef.current.length < 3) {
-        mealLoadingMoreRef.current = true;
-        refreshMeals();
-      }
-    } else if (pool.length > 0) {
-      mealPoolRef.current = [];
-      setDisplayMeals((prev) => [...prev, ...pool]);
-      mealLoadingMoreRef.current = true;
-      refreshMeals();
-    } else if (!mealLoadingMoreRef.current) {
-      mealLoadingMoreRef.current = true;
-      refreshMeals();
-    }
-  }, [mealIsLoading, refreshMeals]);
+  // Direct: no intermediate state — aiDishes is memoized in the hook so reference
+  // only changes when the server returns new data. Avoids the race condition where
+  // the seen-ref pool blocked updates even after being cleared.
+  const displayMeals: DishData[] = mealIsLoading ? [] : (aiDishes ?? FALLBACK_MEALS);
 
   // ── Activity suggestions ────────────────────────────────────────────────────
 
@@ -175,54 +129,8 @@ export default function HomeScreen() {
     setTimeFilter: setActTimeFilter,
   } = useKidsActivities();
 
-  const [displayActivities, setDisplayActivities] = useState<KidsActivitySuggestion[]>([]);
-  const actPoolRef                                  = useRef<KidsActivitySuggestion[]>([]);
-  const actSeenRef                                  = useRef<Set<string>>(new Set());
-  const prevActLoadingRef                           = useRef(false);
-  const actLoadingMoreRef                           = useRef(false);
-
-  useEffect(() => {
-    if (actIsLoading && !prevActLoadingRef.current) {
-      setDisplayActivities([]);
-      actPoolRef.current = [];
-      actSeenRef.current = new Set();
-      actLoadingMoreRef.current = false;
-    }
-    prevActLoadingRef.current = actIsLoading;
-  }, [actIsLoading]);
-
-  useEffect(() => {
-    if (!activities || activities.length === 0 || actIsLoading) return;
-    actLoadingMoreRef.current = false;
-    const newActs = activities.filter((a) => !actSeenRef.current.has(a.id));
-    if (newActs.length === 0) return;
-    newActs.forEach((a) => actSeenRef.current.add(a.id));
-    const toShow = newActs.slice(0, 4);
-    actPoolRef.current = newActs.slice(4);
-    setDisplayActivities(toShow);
-  }, [activities, actIsLoading]);
-
-  const loadMoreActivities = useCallback(() => {
-    if (actIsLoading || actLoadingMoreRef.current) return;
-    const pool = actPoolRef.current;
-    if (pool.length >= 2) {
-      const next = pool.slice(0, 2);
-      actPoolRef.current = pool.slice(2);
-      setDisplayActivities((prev) => [...prev, ...next]);
-      if (actPoolRef.current.length < 3) {
-        actLoadingMoreRef.current = true;
-        refreshActivities();
-      }
-    } else if (pool.length > 0) {
-      actPoolRef.current = [];
-      setDisplayActivities((prev) => [...prev, ...pool]);
-      actLoadingMoreRef.current = true;
-      refreshActivities();
-    } else if (!actLoadingMoreRef.current) {
-      actLoadingMoreRef.current = true;
-      refreshActivities();
-    }
-  }, [actIsLoading, refreshActivities]);
+  // Direct: activities from hook already has CLIENT_FALLBACK_ACTIVITIES as default
+  const displayActivities: KidsActivitySuggestion[] = actIsLoading ? [] : activities;
 
   // ── Initialise filters from profile (once per session) ───────────────────
 
@@ -429,24 +337,10 @@ export default function HomeScreen() {
         </View>
 
         {/* ── Meal cards ── */}
-        {mealIsLoading && displayMeals.length === 0 ? (
+        {mealIsLoading ? (
           <View style={styles.skeletonRow}>
             {SKELETONS.map((i) => <SkeletonCard key={i} />)}
           </View>
-        ) : displayMeals.length === 0 ? (
-          // Fallback while waiting or on error
-          <FlatList
-            horizontal
-            data={FALLBACK_MEALS}
-            renderItem={({ item }) => (
-              <MealCard dish={item} onPress={() => handleMealPress(item)} />
-            )}
-            keyExtractor={(item) => item.name}
-            showsHorizontalScrollIndicator={false}
-            style={styles.cardList}
-            contentContainerStyle={styles.flatListContent}
-            ItemSeparatorComponent={() => <View style={{ width: space.gap }} />}
-          />
         ) : (
           <FlatList
             horizontal
@@ -457,7 +351,7 @@ export default function HomeScreen() {
             style={styles.cardList}
             contentContainerStyle={styles.flatListContent}
             ItemSeparatorComponent={() => <View style={{ width: space.gap }} />}
-            onEndReached={displayMeals.length > 2 ? loadMoreMeals : undefined}
+            onEndReached={refreshMeals}
             onEndReachedThreshold={0.3}
             scrollEventThrottle={16}
           />
@@ -499,7 +393,7 @@ export default function HomeScreen() {
         </View>
 
         {/* ── Activity cards ── */}
-        {actIsLoading && displayActivities.length === 0 ? (
+        {actIsLoading ? (
           <View style={styles.skeletonRow}>
             {SKELETONS.map((i) => <SkeletonCard key={i} />)}
           </View>
@@ -513,7 +407,7 @@ export default function HomeScreen() {
             style={styles.cardList}
             contentContainerStyle={styles.flatListContent}
             ItemSeparatorComponent={() => <View style={{ width: space.gap }} />}
-            onEndReached={displayActivities.length > 2 ? loadMoreActivities : undefined}
+            onEndReached={refreshActivities}
             onEndReachedThreshold={0.3}
             scrollEventThrottle={16}
           />
