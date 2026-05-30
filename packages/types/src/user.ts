@@ -1,4 +1,6 @@
-import type { Tier, SpiceLevel } from '@parentassist/config';
+// Inlined from @parentassist/config to avoid cross-package tsconfig resolution issues
+export type Tier = 'free' | 'premium' | 'family';
+export type SpiceLevel = 'mild' | 'medium' | 'hot' | 'extra_hot';
 
 export interface UserFestival {
   festival_key: string;

@@ -10,8 +10,8 @@ import {
   buildMealSuggestionsPrompt,
   MEAL_SUGGESTIONS_PROMPT_VERSION,
 } from '@parentassist/prompts';
-import type { AnonymisedUserContext, DietType } from '@parentassist/types';
-import type { SpiceLevel, AustralianCity } from '@parentassist/config';
+import type { AnonymisedUserContext, DietType, AustralianCity } from '@parentassist/types';
+import type { SpiceLevel } from '@parentassist/config';
 
 // ── Request schema ────────────────────────────────────────────────────────────
 
@@ -109,8 +109,6 @@ async function mealSuggestionsHandler(
 
   // 1. Validate request body
   const parseResult = RequestSchema.safeParse(request.body);
-  if (process.env['NODE_ENV'] !== 'production') {
-  }
   if (!parseResult.success) {
     await reply.code(400).send({
       success: false,
@@ -233,7 +231,12 @@ async function mealSuggestionsHandler(
       const cuisineTag = body.selectedCuisine ?? 'Indian';
       const queryText = `${body.mealType} ${cuisineTag} ${dietTag} recipe`;
 
-      const queryResponse = await namespace.query({
+      // cast: Pinecone inference API uses `data` for text queries (not in base types)
+      const queryResponse = await (namespace as unknown as {
+        query: (p: { topK: number; data: string; includeMetadata: boolean }) => Promise<{
+          matches?: Array<{ metadata?: Record<string, unknown> }>;
+        }>;
+      }).query({
         topK: 6,
         data: queryText,
         includeMetadata: true,
@@ -368,8 +371,7 @@ async function mealSuggestionsHandler(
       .from('subscriptions')
       .update({ daily_ai_calls_used: request.subscriptionCallsUsed + 1 })
       .eq('user_id', userId)
-      .then(() => {})
-      .catch(() => {});
+      .then(() => {}, () => {});
 
     // 10. Log to user_history (non-critical)
     supabaseAdmin
@@ -393,8 +395,7 @@ async function mealSuggestionsHandler(
           fromCache: false,
         },
       })
-      .then(() => {})
-      .catch(() => {});
+      .then(() => {}, () => {});
 
     await reply.send({
       success: true,

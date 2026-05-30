@@ -118,7 +118,7 @@ export function useUserProfile() {
     const enabledFestivals = profile.festivals ?? [];
     setFestivals(enabledFestivals);
     setUpcomingFestival(computeUpcomingFestival(enabledFestivals));
-    if ((profile.preferences as Record<string, unknown>)['cuisine_preferences']) {
+    if ((profile.preferences as unknown as Record<string, unknown>)['cuisine_preferences']) {
       setCuisinePreferences((profile.preferences as unknown as { cuisine_preferences: string[] }).cuisine_preferences);
     }
 

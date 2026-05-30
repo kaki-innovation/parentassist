@@ -1,4 +1,5 @@
-import type { SupervisionLevel } from '@parentassist/config';
+// Inline to avoid cross-package resolution issues in this package's tsconfig
+type SupervisionLevel = 'independent' | 'light' | 'active' | 'adult_only';
 
 // ── Day Flow types ─────────────────────────────────────────────────────────────
 
@@ -146,6 +147,13 @@ export interface KidsActivitySuggestion {
   costAud: string | null;
   festivalTag?: string;
   steps?: Array<{ step: number; instruction: string; tip?: string }>;
+  /** Parent involvement level — used in ActivityDetailScreen */
+  parentInvolvement?: 'solo' | 'minimal' | 'some_help' | 'together';
+  parentInvolvementNote?: string;
+  parentTips?: string[];
+  whyItWorks?: string;
+  /** Context in which this activity was suggested (e.g. "while_cooking") */
+  parentContext?: string;
 }
 
 export type KidsActivitiesResponse =

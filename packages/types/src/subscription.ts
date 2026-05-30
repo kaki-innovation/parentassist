@@ -1,4 +1,4 @@
-import type { Tier } from '@parentassist/config';
+import type { Tier } from './user';
 
 export interface Subscription {
   user_id: string;

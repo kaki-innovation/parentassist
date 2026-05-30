@@ -61,13 +61,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: space.pagePad,
-    paddingTop: space[6],
-    paddingBottom: space[8],
+    paddingTop: 24,
+    paddingBottom: 32,
   },
   progress: {
     flexDirection: 'row',
-    gap: space[2],
-    marginBottom: space[8],
+    gap: 8,
+    marginBottom: 32,
   },
   dot: {
     width: 8,
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: space[6],
+    marginBottom: 24,
   },
   heroEmoji: {
     fontSize: 44,
@@ -99,23 +99,23 @@ const styles = StyleSheet.create({
     fontFamily: fonts.heading,
     fontSize: fontSizes['2xl'],
     color: colors.textPrimary,
-    marginBottom: space[3],
+    marginBottom: 12,
     lineHeight: fontSizes['2xl'] * 1.25,
   },
   subheading: {
     fontFamily: fonts.body,
     fontSize: fontSizes.base,
     color: colors.textSecondary,
-    marginBottom: space[8],
+    marginBottom: 32,
     lineHeight: fontSizes.base * 1.5,
   },
   stepList: {
-    gap: space[4],
+    gap: 16,
   },
   step: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space[4],
+    gap: 16,
   },
   stepNumber: {
     width: 48,

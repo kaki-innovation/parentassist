@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
   },
   ghost: {
-    backgroundColor: colors.transparent,
+    backgroundColor: 'transparent',
   },
   disabled: {
     opacity: 0.5,
